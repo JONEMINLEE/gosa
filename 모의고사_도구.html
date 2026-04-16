@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 고1 모의고사 — 문제 필터 도구</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#EFF4FF;min-height:100vh;padding:18px 14px}
+.hdr{background:linear-gradient(135deg,#1E3A8A,#2563EB);border-radius:16px;padding:20px 24px;margin-bottom:16px;color:#fff}
+.hdr-sub{font-size:11px;letter-spacing:3px;opacity:.7;margin-bottom:3px}
+.hdr-title{font-size:21px;font-weight:900}
+.hdr-desc{font-size:12px;opacity:.75;margin-top:3px}
+.stats{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;align-items:center}
+.sc{border-radius:10px;padding:5px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.st{margin-left:auto;background:#1E3A8A;color:#fff;border-radius:10px;padding:5px 14px;font-size:13px;font-weight:700}
+.fbox{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:13px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.flbl{font-size:11px;font-weight:700;color:#94A3B8;letter-spacing:1px;margin-bottom:10px}
+.frow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.frow:last-child{margin-bottom:0}
+.fn{font-size:11px;font-weight:700;color:#94A3B8;min-width:38px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#64748B;font-weight:400;font-family:'Noto Sans KR',sans-serif;transition:all .12s}
+.chip.on{border:2px solid #1E3A8A;background:#1E3A8A;color:#fff;font-weight:700}
+.abar{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.bb{background:#3B82F6;color:#fff}
+.bg{background:#94A3B8;color:#fff}
+.bd{background:#1E3A8A;color:#fff;padding:7px 18px;font-size:13px}
+.atgl{display:flex;align-items:center;gap:5px;font-size:13px;color:#475569;cursor:pointer;margin-left:auto}
+.atgl input{width:15px;height:15px;accent-color:#3B82F6}
+.twrap{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#1E293B}
+th{padding:10px 9px;text-align:center;font-weight:600;font-size:11px;letter-spacing:.4px;color:#CBD5E1}
+th.l{text-align:left}
+td{padding:8px 9px;border-bottom:1px solid #E2E8F0;text-align:center;color:#475569}
+td.l{text-align:left}
+tbody tr{cursor:pointer;border-left:4px solid transparent;transition:background .1s}
+tbody tr:hover{background:#F0F7FF!important}
+tbody tr.sel{background:#EFF6FF!important;border-left:4px solid #3B82F6!important}
+.bdg{padding:3px 9px;border-radius:11px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
+.hint{font-size:11px;color:#94A3B8;text-align:center;margin-top:9px}
+.nodata{text-align:center;padding:36px;color:#94A3B8;font-size:14px}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #E2E8F0;flex-shrink:0}
+.mtitle{font-size:15px;font-weight:800;color:#1E293B}
+.mclose{background:#F1F5F9;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700;color:#64748B;font-family:'Noto Sans KR',sans-serif}
+.mtabs{display:flex;gap:0;padding:10px 16px 0;border-bottom:1px solid #E2E8F0;flex-shrink:0}
+.mtab{padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:none;font-family:'Noto Sans KR',sans-serif;color:#94A3B8;border-bottom:3px solid transparent;transition:all .15s}
+.mtab.on{color:#1E3A8A;border-bottom:3px solid #1E3A8A}
+.mbody{overflow-y:auto;padding:16px;flex:1;text-align:center}
+.mbody img{max-width:100%;border-radius:8px;border:1px solid #E2E8F0}
+.no-img{padding:40px;color:#94A3B8;font-size:14px;text-align:center}
+.mans{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:10px 20px;background:#F0FDF4;border-radius:10px;border:1px solid #86EFAC}
+.mans-label{font-size:13px;color:#64748B}
+.mans-val{font-size:20px;font-weight:900;color:#15803D}
+.mans-hide{font-size:12px;color:#94A3B8;cursor:pointer;text-decoration:underline}
+.mnav{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #E2E8F0;flex-shrink:0}
+.mnav button{flex:1;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.mprev{background:#F1F5F9;color:#475569}
+.mnext{background:#1E3A8A;color:#fff}
+
+
+/* 정답 입력 모달 */
+.scan-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center;padding:16px}
+.scan-overlay.show{display:flex}
+.scan-modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.scan-title{font-size:16px;font-weight:800;color:#1E293B;margin-bottom:4px}
+.scan-sub{font-size:12px;color:#94A3B8;margin-bottom:16px}
+.scan-sel{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.scan-sel select{border:1.5px solid #CBD5E1;border-radius:8px;padding:6px 10px;font-size:13px;font-family:'Noto Sans KR',sans-serif;color:#334155;background:#F8FAFC;flex:1}
+.ans-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;padding:4px 2px}
+.ans-item{background:#F8FAFC;border-radius:8px;padding:7px 4px;text-align:center}
+.ans-num{font-size:11px;font-weight:700;color:#94A3B8;margin-bottom:4px}
+.ans-btns{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.ans-btn{border:1.5px solid #E2E8F0;border-radius:5px;background:#fff;font-size:12px;cursor:pointer;padding:3px 5px;color:#475569;font-family:'Noto Sans KR',sans-serif;transition:all .1s;min-width:22px}
+.ans-btn.sel{background:#1E3A8A;border-color:#1E3A8A;color:#fff;font-weight:700}
+.ans-short{border:1.5px solid #E2E8F0;border-radius:5px;width:100%;font-size:13px;padding:4px;text-align:center;font-family:'Noto Sans KR',sans-serif;color:#1E293B}
+.scan-btns{display:flex;gap:8px;padding:14px 20px;border-top:1px solid #E2E8F0;flex-shrink:0}
+.scan-btns button{flex:1;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.scan-cancel{background:#F1F5F9;color:#475569}
+.scan-apply{background:#1E3A8A;color:#fff}
+
+/* Print */
+#pview{display:none;background:#fff;min-height:100vh;padding:24px}
+#pview.on{display:block}
+#mview.hidden{display:none}
+.pacts{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap}
+.ptitle{font-size:18px;font-weight:700;margin-bottom:3px;color:#1E293B}
+.psub{font-size:13px;color:#64748B;margin-bottom:14px}
+@media print{.pacts{display:none}body{background:#fff;padding:0}#pview{padding:0}}
+</style>
+</head>
+<body>
+<div id="mview">
+  <div class="hdr">
+    <div class="hdr-sub">고1 모의고사</div>
+    <div class="hdr-title">문제 필터 &amp; 출력 도구</div>
+    <div class="hdr-desc">단원·난이도별 필터링 → 문제 클릭 시 문제/풀이 확인 → 인쇄</div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="fbox">
+    <div class="flbl">FILTERS</div>
+    <div class="frow"><span class="fn">학년</span><div class="chips" id="c-grade"></div></div>
+    <div class="frow"><span class="fn">연도</span><div class="chips" id="c-year"></div></div>
+    <div class="frow"><span class="fn">시험</span><div class="chips" id="c-exam"></div></div>
+    <div class="frow"><span class="fn">단원</span><div class="chips" id="c-unit"></div></div>
+    <div class="frow"><span class="fn">난이도</span><div class="chips" id="c-diff"></div></div>
+    <div class="frow"><span class="fn">유형</span><div class="chips" id="c-type"></div></div>
+  </div>
+  <div class="abar">
+    <button class="btn bb" onclick="selAll()">✓ 전체 선택</button>
+    <button class="btn bg" onclick="clrFiltered()">✕ 현재 해제</button>
+    <button class="btn" onclick="clrAll()" style="background:#475569;color:#fff">✕ 전체 해제</button>
+    <label class="atgl"><input type="checkbox" id="show-ans" onchange="render()"> 정답 표시</label>
+    <button class="btn bd" id="pbtn" onclick="openPrint()">🖨️ 출력</button>
+  </div>
+  <div class="twrap">
+    <table>
+      <thead><tr>
+        <th>선택</th><th>학년</th><th>시험</th><th>번호</th><th>단원</th>
+        <th class="l">소단원</th><th>난이도</th><th>유형</th>
+        <th id="ah" style="display:none">정답</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="hint">행 클릭 → 문제/풀이 이미지 확인 | 체크박스 → 선택/해제</div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle" id="mtitle"></div>
+      <button class="mclose" onclick="closeModal()">닫기 ✕</button>
+    </div>
+    <div class="mtabs">
+      <button class="mtab on" id="tab-q" onclick="switchTab('q')">📄 문제</button>
+      <button class="mtab" id="tab-s" onclick="switchTab('s')">✏️ 풀이</button>
+    </div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mnav">
+      <button class="mprev" onclick="navModal(-1)">◀ 이전</button>
+      <button class="mnext" onclick="navModal(1)">다음 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- 정답 입력 모달 -->
+<input type="file" id="ans-txt-input" accept=".txt" style="display:none" onchange="onAnsTxt(this)">
+<div class="scan-overlay" id="scanModal" onclick="if(event.target===this)closeScan()">
+  <div class="scan-modal">
+    <div style="padding:18px 20px 0;flex-shrink:0">
+      <div class="scan-title">✏️ 정답 입력</div>
+      <div class="scan-sel" style="margin-bottom:10px">
+        <select id="sc-grade"></select>
+        <select id="sc-year"></select>
+        <select id="sc-exam"></select>
+      </div>
+
+      <!-- txt 불러오기 -->
+      <div onclick="document.getElementById('ans-txt-input').click()"
+        style="border:2px dashed #CBD5E1;border-radius:10px;padding:12px 16px;cursor:pointer;background:#F8FAFC;margin-bottom:8px;display:flex;align-items:center;gap:10px;transition:border-color .15s"
+        onmouseover="this.style.borderColor='#3B82F6'" onmouseout="this.style.borderColor='#CBD5E1'">
+        <span style="font-size:22px">📄</span>
+        <div>
+          <div id="txt-label" style="font-size:13px;font-weight:700;color:#475569">정답 txt 파일 선택</div>
+          <div style="font-size:11px;color:#94A3B8">25_g1_june_ans.txt 형식의 파일을 선택하세요</div>
+        </div>
+      </div>
+
+      <!-- txt 형식 안내 -->
+      <div id="txt-format-hint" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:11px;color:#64748B">
+        <span style="font-weight:700;color:#1E3A8A">txt 파일 형식:</span>
+        각 줄에 <code style="background:#E2E8F0;padding:1px 5px;border-radius:3px">번호,정답</code> 형식으로 작성
+        &nbsp;예) <code style="background:#E2E8F0;padding:1px 5px;border-radius:3px">1,③</code>
+        <code style="background:#E2E8F0;padding:1px 5px;border-radius:3px">22,17</code>
+      </div>
+
+      <div id="txt-status" style="font-size:12px;padding:7px 12px;border-radius:8px;margin-bottom:8px;display:none"></div>
+      <div id="sc-cache-info" style="font-size:11px;margin-bottom:6px;color:#94A3B8"></div>
+    </div>
+
+    <div style="padding:0 20px;overflow-y:auto;flex:1;min-height:0">
+      <div style="font-size:11px;font-weight:700;color:#94A3B8;margin-bottom:6px">직접 수정</div>
+      <div class="ans-grid" id="ans-grid"></div>
+    </div>
+
+    <div class="scan-btns">
+      <button class="scan-cancel" onclick="closeScan()">닫기</button>
+      <button class="scan-cancel" onclick="clearAnsCache()" style="background:#FFF1F2;color:#E11D48">🗑️ 초기화</button>
+      <button class="scan-apply" onclick="applyAnswers()">✅ 저장 & 적용</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Print -->
+<div id="pview">
+  <div class="pacts">
+    <button class="btn bg" onclick="closePrint()">← 돌아가기</button>
+    <button class="btn bd" onclick="window.print()">🖨️ 문제 인쇄</button>
+    <button class="btn" id="pbtn-ans" onclick="togglePrintAns()"
+      style="background:#F0FDF4;color:#15803D;border:1.5px solid #86EFAC">✅ 풀이 포함</button>
+    <button class="btn" onclick="printAnsSheet()"
+      style="background:#FEF9C3;color:#92400E;border:1.5px solid #FDE047">📋 정답표 인쇄</button>
+
+  </div>
+  <div class="ptitle" id="ptitle"></div>
+  <div class="psub" id="psub"></div>
+  <div id="pgrid"></div>
+</div>
+
+<script>
+const PROBLEMS = [
+  {year:25,grade:"고1",id:"6-1",exam:"6월",no:1,unit:"복소수",sub:"복소수 계산",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"6-2",exam:"6월",no:2,unit:"다항식",sub:"나머지정리",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"6-3",exam:"6월",no:3,unit:"방정식과 부등식",sub:"이차부등식",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"6-4",exam:"6월",no:4,unit:"복소수",sub:"두 복소수가 같을 조건",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-5",exam:"6월",no:5,unit:"방정식과 부등식",sub:"이차방정식 판별식",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-6",exam:"6월",no:6,unit:"방정식과 부등식",sub:"연립일차부등식",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-7",exam:"6월",no:7,unit:"다항식",sub:"다항식 연산(실생활)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-8",exam:"6월",no:8,unit:"방정식과 부등식",sub:"근과 계수의 관계",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-9",exam:"6월",no:9,unit:"방정식과 부등식",sub:"연립이차방정식",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-10",exam:"6월",no:10,unit:"다항식",sub:"인수분해 활용",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-11",exam:"6월",no:11,unit:"방정식과 부등식",sub:"이차함수와 직선(접선)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-12",exam:"6월",no:12,unit:"다항식",sub:"나머지정리(조립제법)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-13",exam:"6월",no:13,unit:"방정식과 부등식",sub:"이차방정식 근 이해",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"6-14",exam:"6월",no:14,unit:"다항식",sub:"다항식 연산(도형)",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-15",exam:"6월",no:15,unit:"복소수",sub:"복소수 연산 이해",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-16",exam:"6월",no:16,unit:"방정식과 부등식",sub:"판별식·이차함수·넓이",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-17",exam:"6월",no:17,unit:"다항식",sub:"인수정리 활용",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-18",exam:"6월",no:18,unit:"방정식과 부등식",sub:"절댓값 포함 연립부등식",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-19",exam:"6월",no:19,unit:"복소수",sub:"복소수 문제 해결",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-20",exam:"6월",no:20,unit:"방정식과 부등식",sub:"연립이차부등식 추론",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-21",exam:"6월",no:21,unit:"방정식과 부등식",sub:"이차함수·직선 위치관계 추론",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"6-22",exam:"6월",no:22,unit:"다항식",sub:"항등식",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"6-23",exam:"6월",no:23,unit:"방정식과 부등식",sub:"사차방정식 양의 실근",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"6-24",exam:"6월",no:24,unit:"다항식",sub:"곱셈 공식",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"6-25",exam:"6월",no:25,unit:"복소수",sub:"음수의 제곱근",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"6-26",exam:"6월",no:26,unit:"방정식과 부등식",sub:"연립이차부등식",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"6-27",exam:"6월",no:27,unit:"방정식과 부등식",sub:"이차함수 최대·최소",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"6-28",exam:"6월",no:28,unit:"다항식",sub:"다항식 나눗셈",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"6-29",exam:"6월",no:29,unit:"방정식과 부등식",sub:"삼차방정식 근 추론",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"6-30",exam:"6월",no:30,unit:"방정식과 부등식",sub:"이차함수 추론(고난도)",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"9-1",exam:"9월",no:1,unit:"다항식",sub:"다항식 계산",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"9-2",exam:"9월",no:2,unit:"행렬",sub:"두 행렬이 같을 조건",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"9-3",exam:"9월",no:3,unit:"복소수",sub:"켤레복소수 계산",diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"9-4",exam:"9월",no:4,unit:"다항식",sub:"항등식",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-5",exam:"9월",no:5,unit:"방정식과 부등식",sub:"이차방정식 판별식(중근)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-6",exam:"9월",no:6,unit:"방정식과 부등식",sub:"이차부등식 이해",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-7",exam:"9월",no:7,unit:"경우의 수",sub:"합의 법칙",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-8",exam:"9월",no:8,unit:"행렬",sub:"행렬의 곱셈",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-9",exam:"9월",no:9,unit:"다항식",sub:"인수분해",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-10",exam:"9월",no:10,unit:"방정식과 부등식",sub:"연립이차방정식",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-11",exam:"9월",no:11,unit:"방정식과 부등식",sub:"판별식 이해(두 조건)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-12",exam:"9월",no:12,unit:"행렬",sub:"행렬 곱셈(실생활)",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-13",exam:"9월",no:13,unit:"행렬",sub:"행렬 연산",diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"9-14",exam:"9월",no:14,unit:"방정식과 부등식",sub:"연립이차부등식",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-15",exam:"9월",no:15,unit:"다항식",sub:"인수정리 활용",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-16",exam:"9월",no:16,unit:"방정식과 부등식",sub:"이차방정식 근과 계수의 관계",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-17",exam:"9월",no:17,unit:"방정식과 부등식",sub:"이차함수와 방정식",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-18",exam:"9월",no:18,unit:"방정식과 부등식",sub:"삼차방정식 활용",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-19",exam:"9월",no:19,unit:"방정식과 부등식",sub:"이차함수 최대·최소 추론",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-20",exam:"9월",no:20,unit:"방정식과 부등식",sub:"이차함수·직선 위치관계 추론",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-21",exam:"9월",no:21,unit:"경우의 수",sub:"조합 활용",diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"9-22",exam:"9월",no:22,unit:"경우의 수",sub:"순열과 조합 계산",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"9-23",exam:"9월",no:23,unit:"방정식과 부등식",sub:"연립일차부등식",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"9-24",exam:"9월",no:24,unit:"행렬",sub:"행렬 연산",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"9-25",exam:"9월",no:25,unit:"다항식",sub:"나머지정리",diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"9-26",exam:"9월",no:26,unit:"경우의 수",sub:"합의 법칙·곱의 법칙",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"9-27",exam:"9월",no:27,unit:"다항식",sub:"나머지정리 활용(고급)",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"9-28",exam:"9월",no:28,unit:"방정식과 부등식",sub:"이차함수 최대·최소 활용",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"9-29",exam:"9월",no:29,unit:"경우의 수",sub:"순열 활용",diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"9-30",exam:"9월",no:30,unit:"방정식과 부등식",sub:"이차함수·직선 추론(고난도)",diff:4,type:"단답형"},
+
+  // ── 25년 고1 3월 ──────────────────────────────────────────────────
+  {year:25,grade:"고1",id:"m-1", exam:"3월",no:1, unit:"실수",         sub:"제곱근 계산",              diff:2,type:"객관식",ans:"④"},
+  {year:25,grade:"고1",id:"m-2", exam:"3월",no:2, unit:"함수",         sub:"일차함수 기울기·y절편",    diff:2,type:"객관식",ans:"②"},
+  {year:25,grade:"고1",id:"m-3", exam:"3월",no:3, unit:"방정식과 부등식",sub:"이차방정식 근의 공식",   diff:2,type:"객관식",ans:"②"},
+  {year:25,grade:"고1",id:"m-4", exam:"3월",no:4, unit:"삼각비",       sub:"피타고라스·삼각비",        diff:3,type:"객관식",ans:"④"},
+  {year:25,grade:"고1",id:"m-5", exam:"3월",no:5, unit:"통계",         sub:"도수분포다각형",            diff:3,type:"객관식",ans:"③"},
+  {year:25,grade:"고1",id:"m-6", exam:"3월",no:6, unit:"방정식과 부등식",sub:"연립방정식",             diff:3,type:"객관식",ans:"⑤"},
+  {year:25,grade:"고1",id:"m-7", exam:"3월",no:7, unit:"다항식",       sub:"다항식 곱셈·겉넓이",       diff:3,type:"객관식",ans:"③"},
+  {year:25,grade:"고1",id:"m-8", exam:"3월",no:8, unit:"도형의 닮음",  sub:"무게중심·닮음",            diff:3,type:"객관식",ans:"②"},
+  {year:25,grade:"고1",id:"m-9", exam:"3월",no:9, unit:"방정식과 부등식",sub:"일차방정식 실생활",       diff:3,type:"객관식",ans:"⑤"},
+  {year:25,grade:"고1",id:"m-10",exam:"3월",no:10,unit:"확률",         sub:"주사위 확률",               diff:3,type:"객관식",ans:"④"},
+  {year:25,grade:"고1",id:"m-11",exam:"3월",no:11,unit:"삼각비",       sub:"삼각비 활용",              diff:3,type:"객관식",ans:"⑤"},
+  {year:25,grade:"고1",id:"m-12",exam:"3월",no:12,unit:"도형의 성질",  sub:"평행사변형·피타고라스",    diff:3,type:"객관식",ans:"⑤"},
+  {year:25,grade:"고1",id:"m-13",exam:"3월",no:13,unit:"입체도형",     sub:"원기둥·구의 부피",         diff:3,type:"객관식",ans:"①"},
+  {year:25,grade:"고1",id:"m-14",exam:"3월",no:14,unit:"원의 성질",    sub:"원주각",                   diff:4,type:"객관식",ans:"②"},
+  {year:25,grade:"고1",id:"m-15",exam:"3월",no:15,unit:"다항식",       sub:"인수분해 활용",             diff:4,type:"객관식",ans:"④"},
+  {year:25,grade:"고1",id:"m-16",exam:"3월",no:16,unit:"함수",         sub:"일차함수 사다리꼴",         diff:4,type:"객관식",ans:"①"},
+  {year:25,grade:"고1",id:"m-17",exam:"3월",no:17,unit:"원의 성질",    sub:"원주각·삼각형 닮음",        diff:4,type:"객관식",ans:"③"},
+  {year:25,grade:"고1",id:"m-18",exam:"3월",no:18,unit:"도형의 닮음",  sub:"평행사변형 닮음 추론",     diff:4,type:"객관식",ans:"②"},
+  {year:25,grade:"고1",id:"m-19",exam:"3월",no:19,unit:"함수",         sub:"반비례 관계·피타고라스",    diff:4,type:"객관식",ans:"①"},
+  {year:25,grade:"고1",id:"m-20",exam:"3월",no:20,unit:"이차함수",     sub:"이차함수 그래프 활용",      diff:4,type:"객관식",ans:"①"},
+  {year:25,grade:"고1",id:"m-21",exam:"3월",no:21,unit:"도형의 성질",  sub:"평행사변형 닮음·넓이",     diff:4,type:"객관식",ans:"⑤"},
+  {year:25,grade:"고1",id:"m-22",exam:"3월",no:22,unit:"방정식과 부등식",sub:"일차부등식",              diff:3,type:"단답형",ans:"13"},
+  {year:25,grade:"고1",id:"m-23",exam:"3월",no:23,unit:"실수",         sub:"순환소수",                  diff:3,type:"단답형",ans:"3"},
+  {year:25,grade:"고1",id:"m-24",exam:"3월",no:24,unit:"통계",         sub:"분산",                     diff:3,type:"단답형",ans:"20"},
+  {year:25,grade:"고1",id:"m-25",exam:"3월",no:25,unit:"실수",         sub:"소인수분해·겉넓이",         diff:3,type:"단답형",ans:"134"},
+  {year:25,grade:"고1",id:"m-26",exam:"3월",no:26,unit:"실수",         sub:"유리수 사칙연산 추론",      diff:4,type:"단답형",ans:"68"},
+  {year:25,grade:"고1",id:"m-27",exam:"3월",no:27,unit:"원의 성질",    sub:"외심·내심 각도 추론",       diff:4,type:"단답형",ans:"42"},
+  {year:25,grade:"고1",id:"m-28",exam:"3월",no:28,unit:"원의 성질",    sub:"내심·피타고라스 추론",      diff:4,type:"단답형",ans:"37"},
+  {year:25,grade:"고1",id:"m-29",exam:"3월",no:29,unit:"이차함수",     sub:"이차함수 꼭짓점 추론",      diff:4,type:"단답형",ans:"121"},
+  {year:25,grade:"고1",id:"m-30",exam:"3월",no:30,unit:"원의 성질",    sub:"원과 삼각형 닮음·넓이",    diff:4,type:"단답형",ans:"64"},,
+  // ── 25년 고1 10월 ──────────────────────────────────────────────────
+  {year:25,grade:"고1",id:"o-1",ans:"④", exam:"10월",no:1, unit:"다항식",        sub:"다항식 계산",              diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"o-2",ans:"②", exam:"10월",no:2, unit:"도형의 방정식", sub:"두 점 사이의 거리",         diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"o-3",ans:"③", exam:"10월",no:3, unit:"행렬",          sub:"행렬의 덧셈",              diff:2,type:"객관식"},
+  {year:25,grade:"고1",id:"o-4",ans:"①", exam:"10월",no:4, unit:"다항식",        sub:"항등식",                   diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-5",ans:"①", exam:"10월",no:5, unit:"도형의 방정식", sub:"평행이동",                  diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-6",ans:"②", exam:"10월",no:6, unit:"다항식",        sub:"곱셈공식",                  diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-7",ans:"⑤", exam:"10월",no:7, unit:"행렬",          sub:"행렬의 뜻",                diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-8",ans:"③", exam:"10월",no:8, unit:"방정식과 부등식",sub:"연립이차방정식",           diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-9",ans:"⑤", exam:"10월",no:9, unit:"다항식",        sub:"나머지정리",                diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-10",ans:"④",exam:"10월",no:10,unit:"경우의 수",     sub:"합의 법칙",                diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-11",ans:"①",exam:"10월",no:11,unit:"도형의 방정식", sub:"점과 직선 사이의 거리",     diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-12",ans:"④",exam:"10월",no:12,unit:"복소수",        sub:"복소수 연산",              diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-13",ans:"③",exam:"10월",no:13,unit:"방정식과 부등식",sub:"연립이차부등식 활용",      diff:3,type:"객관식"},
+  {year:25,grade:"고1",id:"o-14",ans:"④",exam:"10월",no:14,unit:"도형의 방정식", sub:"대칭이동 추론",             diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-15",ans:"②",exam:"10월",no:15,unit:"행렬",          sub:"행렬 연산 활용",           diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-16",ans:"⑤",exam:"10월",no:16,unit:"경우의 수",     sub:"순열과 조합 활용",         diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-17",ans:"④",exam:"10월",no:17,unit:"방정식과 부등식",sub:"이차함수 최대·최소 추론", diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-18",ans:"②",exam:"10월",no:18,unit:"다항식",        sub:"인수분해 활용",             diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-19",ans:"⑤",exam:"10월",no:19,unit:"다항식",        sub:"다항식 연산 추론",          diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-20",ans:"③",exam:"10월",no:20,unit:"도형의 방정식", sub:"내분점 활용",              diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-21",ans:"①",exam:"10월",no:21,unit:"도형의 방정식", sub:"원의 방정식 추론",          diff:4,type:"객관식"},
+  {year:25,grade:"고1",id:"o-22",ans:"2",exam:"10월",no:22,unit:"도형의 방정식", sub:"두 직선 위치관계",          diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"o-23",ans:"13",exam:"10월",no:23,unit:"경우의 수",     sub:"순열과 조합",              diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"o-24",ans:"6",exam:"10월",no:24,unit:"행렬",          sub:"행렬 실수배",              diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"o-25",ans:"144",exam:"10월",no:25,unit:"경우의 수",     sub:"순열",                    diff:3,type:"단답형"},
+  {year:25,grade:"고1",id:"o-26",ans:"18",exam:"10월",no:26,unit:"방정식과 부등식",sub:"사차방정식 활용",          diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"o-27",ans:"20",exam:"10월",no:27,unit:"방정식과 부등식",sub:"근과 계수의 관계",         diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"o-28",ans:"40",exam:"10월",no:28,unit:"도형의 방정식", sub:"원의 방정식",              diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"o-29",ans:"133",exam:"10월",no:29,unit:"다항식",        sub:"곱셈공식 활용",             diff:4,type:"단답형"},
+  {year:25,grade:"고1",id:"o-30",ans:"16",exam:"10월",no:30,unit:"방정식과 부등식",sub:"이차함수 추론(고난도)",    diff:4,type:"단답형"},
+];
+
+// 이미지 경로 함수 — images 폴더에서 불러오기
+const EXAM_CODE={'3월':'mar','6월':'june','9월':'sept','10월':'oct','11월':'nov'};
+const GRADE_CODE={'고1':'g1','고2':'g2','고3':'g3'};
+function examCode(p){ return EXAM_CODE[p.exam]||p.exam; }
+function gradeCode(p){ return GRADE_CODE[p.grade]||p.grade; }
+function qImg(p){ const f=examCode(p),g=gradeCode(p); return `images/${g}/${p.year}/${f}/${p.year}_${g}_${f}_${String(p.no).padStart(2,'0')}.png`; }
+function sImg(p){ const f=examCode(p),g=gradeCode(p); return `images/${g}/${p.year}/${f}/${p.year}_${g}_${f}_sol_${String(p.no).padStart(2,'0')}.png`; }
+
+const UC={
+  "다항식":{bg:"#DBEAFE",t:"#1D4ED8",d:"#3B82F6"},
+  "방정식과 부등식":{bg:"#DCFCE7",t:"#15803D",d:"#22C55E"},
+  "복소수":{bg:"#FEF9C3",t:"#A16207",d:"#EAB308"},
+  "행렬":{bg:"#F3E8FF",t:"#7E22CE",d:"#A855F7"},
+  "경우의 수":{bg:"#FFE4E6",t:"#BE123C",d:"#F43F5E"},
+  "도형의 방정식":{bg:"#FFEDD5",t:"#C2410C",d:"#F97316"},
+  "삼각비":{bg:"#F0FDFA",t:"#0F766E",d:"#14B8A6"},
+  "도형의 닮음":{bg:"#F5F3FF",t:"#6D28D9",d:"#8B5CF6"},
+  "도형의 성질":{bg:"#FFF7ED",t:"#B45309",d:"#F59E0B"},
+  "원의 성질":{bg:"#FDF4FF",t:"#86198F",d:"#D946EF"},
+  "이차함수":{bg:"#ECFDF5",t:"#065F46",d:"#10B981"},
+  "함수":{bg:"#EFF6FF",t:"#1E40AF",d:"#60A5FA"},
+  "확률":{bg:"#FEF2F2",t:"#991B1B",d:"#EF4444"},
+  "통계":{bg:"#F0F9FF",t:"#075985",d:"#0EA5E9"},
+  "실수":{bg:"#F8FAFC",t:"#334155",d:"#94A3B8"},
+  "입체도형":{bg:"#FAFAF9",t:"#44403C",d:"#78716C"},
+};
+const DL={2:"★☆☆ 2점",3:"★★☆ 3점",4:"★★★ 4점"};
+const DC={
+  2:{bg:"#F0FDF4",t:"#16A34A",b:"#86EFAC"},
+  3:{bg:"#FEFCE8",t:"#CA8A04",b:"#FDE047"},
+  4:{bg:"#FFF1F2",t:"#E11D48",b:"#FDA4AF"},
+};
+const UNIT_ORDER=['복소수','다항식','방정식과 부등식','행렬','경우의 수','도형의 방정식','삼각비','도형의 닮음','도형의 성질','원의 성질','이차함수','함수','확률','통계','실수','입체도형'];
+const UNITS=[...new Set(PROBLEMS.map(p=>p.unit).filter(u=>u))].sort((a,b)=>{
+  const ai=UNIT_ORDER.indexOf(a); const bi=UNIT_ORDER.indexOf(b);
+  if(ai===-1&&bi===-1) return a.localeCompare(b,'ko');
+  if(ai===-1) return 1; if(bi===-1) return -1;
+  return ai-bi;
+});
+
+let F={year:"전체",grade:"전체",exam:"전체",unit:"전체",diff:"전체",type:"전체"};
+let SEL=new Set();
+let modalIdx=0;
+let curTab='q';
+let ansVisible=true;
+
+function filtered(){return PROBLEMS.filter(p=>{
+  if(F.year!=="전체"&&String(p.year)!==F.year)return false;
+  if(F.grade!=="전체"&&p.grade!==F.grade)return false;
+  if(F.exam!=="전체"&&p.exam!==F.exam)return false;
+  if(F.unit!=="전체"&&p.unit!==F.unit)return false;
+  if(F.diff!=="전체"&&p.diff!==Number(F.diff))return false;
+  if(F.type!=="전체"&&p.type!==F.type)return false;
+  return true;
+});}
+
+function chips(id,opts,key){
+  document.getElementById(id).innerHTML=opts.map(v=>{
+    const lbl=key==="diff"&&v!=="전체"?DL[Number(v)]:v;
+    return`<button class="chip${F[key]===v?' on':''}" onclick="setF('${key}','${v}')">${lbl}</button>`;
+  }).join('');
+}
+function buildChips(){
+  const GRADES=["전체",...["고1","고2","고3"].filter(g=>PROBLEMS.some(p=>p.grade===g))];
+  chips('c-grade',GRADES,"grade");
+  const YEARS=['전체',...[...new Set(PROBLEMS.map(p=>p.year).filter(y=>y!==undefined&&y!==null))].map(String).sort()];
+  chips('c-year',YEARS,'year');
+  const EXAMS=["전체",...["3월","6월","9월","10월","11월"].filter(e=>PROBLEMS.some(p=>p.exam===e))];
+  chips('c-exam',EXAMS,"exam");
+  chips('c-unit',["전체",...UNITS],"unit");
+  chips('c-diff',["전체","2","3","4"],"diff");
+  chips('c-type',["전체","객관식","단답형"],"type");
+}
+function setF(k,v){F[k]=v;buildChips();render();}
+
+function render(){
+  const list=filtered();
+  const showAns=document.getElementById('show-ans').checked;
+  document.getElementById('ah').style.display=showAns?'':'none';
+  const uc={};
+  list.forEach(p=>{uc[p.unit]=(uc[p.unit]||0)+1;});
+  let sh='';
+  Object.entries(uc).forEach(([u,c])=>{
+    const col=UC[u]||{bg:"#F1F5F9",t:"#334155",d:"#94A3B8"};
+    sh+=`<div class="sc" style="background:${col.bg};color:${col.t}"><span style="width:7px;height:7px;border-radius:50%;background:${col.d};display:inline-block"></span>${u} ${c}</div>`;
+  });
+  sh+=`<div class="st">${SEL.size>0?`선택 ${SEL.size}문항 / `:''}총 ${list.length}문항</div>`;
+  document.getElementById('stats').innerHTML=sh;
+  document.getElementById('pbtn').textContent=`🖨️ ${SEL.size>0?`선택(${SEL.size})`:list.length}문항 출력`;
+  const tb=document.getElementById('tbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="9" class="nodata">조건에 맞는 문항이 없습니다</td></tr>`;return;}
+  tb.innerHTML=list.map((p,i)=>{
+    const uc2=UC[p.unit]||{bg:"#F1F5F9",t:"#334155"};
+    const dc=DC[p.diff];
+    const sel=SEL.has(p.id);
+    return`<tr class="${sel?'sel':''}" style="background:${sel?'':i%2===0?'#F8FAFC':'#FFF'}" onclick="openModal('${p.id}',event)" data-id="${p.id}">
+      <td onclick="chk('${p.id}',event)" style="cursor:pointer;padding:8px 14px"><input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation()" style="width:15px;height:15px;accent-color:#3B82F6;cursor:pointer;pointer-events:none"></td>
+      <td style="color:#64748B;font-size:12px;font-weight:600">${p.grade}</td>
+      <td style="color:#64748B;font-weight:500">${p.exam}</td>
+      <td style="font-weight:800;color:#1E293B;font-size:14px">${p.no}</td>
+      <td><span class="bdg" style="background:${uc2.bg};color:${uc2.t}">${p.unit}</span></td>
+      <td class="l">${p.sub}</td>
+      <td><span class="bdg" style="background:${dc.bg};color:${dc.t};border:1px solid ${dc.b}">${DL[p.diff]}</span></td>
+      <td style="color:#64748B;font-size:12px">${p.type}</td>
+      ${showAns?`<td style="font-weight:800;color:#0F172A;font-size:14px">${p.ans||'—'}</td>`:''}
+    </tr>`;
+  }).join('');
+}
+
+function chk(id,e){e.stopPropagation();SEL.has(id)?SEL.delete(id):SEL.add(id);render();}
+function selAll(){filtered().forEach(p=>SEL.add(p.id));render();}
+function clrFiltered(){filtered().forEach(p=>SEL.delete(p.id));render();}
+function clrAll(){SEL.clear();render();}
+
+function openModal(id,e){
+  if(e&&e.target.type==='checkbox')return;
+  const list=filtered();
+  modalIdx=list.findIndex(p=>p.id===id);
+  curTab='q';
+  showModal(list);
+}
+function showModal(list){
+  const p=list[modalIdx];
+  if(!p)return;
+  document.getElementById('mtitle').textContent=`${p.grade} ${p.exam} ${p.no}번 — ${p.sub}`;
+  document.getElementById('tab-q').classList.toggle('on',curTab==='q');
+  document.getElementById('tab-s').classList.toggle('on',curTab==='s');
+  const src=curTab==='q'?qImg(p):sImg(p);
+  const ansHtml=curTab==='q'&&p.ans?`<div style="margin-top:12px"><div class="mans"><span class="mans-label">정답</span><span class="mans-val">${p.ans}</span><span class="mans-hide" onclick="toggleAns()">숨기기</span></div></div>`:curTab==='q'?'<div style="margin-top:12px;font-size:12px;color:#CBD5E1;text-align:center">정답 없음 (정답 자동 입력 필요)</div>':'';
+  document.getElementById('mbody').innerHTML=`<img src="${src}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" alt="문제 이미지"><div class="no-img" style="display:none">이미지 파일이 없습니다<br><small style="color:#CBD5E1">images/${src.split('/')[1]}</small></div>${ansHtml}`;
+  document.getElementById('modal').classList.add('show');
+}
+function switchTab(t){curTab=t;showModal(filtered());}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function navModal(d){
+  const list=filtered();
+  modalIdx=Math.max(0,Math.min(list.length-1,modalIdx+d));
+  showModal(list);
+}
+function toggleAns(){
+  const m=document.querySelector('.mans');
+  if(m)m.style.opacity=m.style.opacity==='0'?'1':'0';
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('modal').classList.contains('show'))return;
+  if(e.key==='ArrowRight')navModal(1);
+  if(e.key==='ArrowLeft')navModal(-1);
+  if(e.key==='Escape')closeModal();
+});
+
+let printAns=true;
+let printList=[];
+
+function renderPrint(){
+  document.getElementById('psub').textContent=`총 ${printList.length}문항 | 풀이 ${printAns?'포함':'미포함'}`;
+  const btn=document.getElementById('pbtn-ans');
+  btn.textContent=printAns?'✅ 풀이 포함':'☐ 풀이 미포함';
+  btn.style.background=printAns?'#F0FDF4':'#FFF1F2';
+  btn.style.color=printAns?'#15803D':'#E11D48';
+  btn.style.borderColor=printAns?'#86EFAC':'#FDA4AF';
+  const grid=document.getElementById('pgrid');
+  grid.style.cssText='';
+
+  // ── 카드 렌더 함수 ──
+  const qCard = p => {
+    const dc=DC[p.diff]; const uc2=UC[p.unit]||{bg:"#F1F5F9",t:"#334155"};
+    return `<div style="border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;break-inside:avoid;margin-bottom:12px;display:inline-block;width:100%">
+      <div style="padding:7px 10px;display:flex;gap:6px;align-items:center;background:#F8FAFC;border-bottom:1px solid #E2E8F0;flex-wrap:wrap">
+        <span style="font-weight:800;font-size:15px;color:#1E293B">${p.year}년 ${p.exam} ${p.no}번</span>
+        <span class="bdg" style="background:${uc2.bg};color:${uc2.t};font-size:10px">${p.unit}</span>
+        <span class="bdg" style="background:${dc.bg};color:${dc.t};border:1px solid ${dc.b};font-size:10px">${DL[p.diff]}</span>
+      </div>
+      <img src="${qImg(p)}" style="width:100%;display:block" onerror="this.style.opacity=0.3">
+    </div>`;
+  };
+
+  const sCard = p => {
+    const dc=DC[p.diff]; const uc2=UC[p.unit]||{bg:"#F1F5F9",t:"#334155"};
+    return `<div style="border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;break-inside:avoid;margin-bottom:12px;display:inline-block;width:100%">
+      <div style="padding:7px 10px;display:flex;gap:6px;align-items:center;background:#EFF6FF;border-bottom:1px solid #BFDBFE;flex-wrap:wrap">
+        <span style="font-weight:800;font-size:15px;color:#1E3A8A">${p.year}년 ${p.exam} ${p.no}번 풀이</span>
+        <span class="bdg" style="background:${uc2.bg};color:${uc2.t};font-size:10px">${p.unit}</span>
+        <span style="margin-left:auto;font-weight:700;font-size:13px;color:#1E3A8A">정답: ${p.ans}</span>
+      </div>
+      <img src="${sImg(p)}" style="width:100%;display:block" onerror="this.parentElement.style.opacity=0.3">
+    </div>`;
+  };
+
+  // CSS columns 방식: 브라우저가 자동으로 위→아래 채우고 페이지 분할
+  const qSection=`
+    <div style="margin-bottom:24px">
+      <div style="font-size:16px;font-weight:900;padding:10px 14px;background:#1E293B;color:#fff;border-radius:10px;margin-bottom:14px">
+        📄 문제
+      </div>
+      <div style="columns:2;column-gap:16px;">
+        ${printList.map(qCard).join('')}
+      </div>
+    </div>`;
+
+  const sSection=printAns?`
+    <div style="page-break-before:always">
+      <div style="font-size:16px;font-weight:900;padding:10px 14px;background:#1E3A8A;color:#fff;border-radius:10px;margin-bottom:14px">
+        ✏️ 풀이
+      </div>
+      <div style="columns:2;column-gap:16px;">
+        ${printList.map(sCard).join('')}
+      </div>
+    </div>`:'';
+
+  grid.innerHTML=qSection+sSection;
+}
+
+function togglePrintAns(){
+  printAns=!printAns;
+  renderPrint();
+}
+
+
+
+function printAnsSheet(){
+  const w = window.open('','_blank','width=700,height=900');
+  const rows = printList.map((p,i)=>{
+    const dc=DC[p.diff]||{bg:'#F8FAFC',t:'#64748B',b:'#E2E8F0'};
+    const uc2=UC[p.unit]||{bg:'#F1F5F9',t:'#334155'};
+    return `<tr style="background:${i%2===0?'#F8FAFC':'#fff'}">
+      <td style="padding:8px 12px;font-weight:800;font-size:15px;color:#1E293B;border-bottom:1px solid #E2E8F0;white-space:nowrap">${p.year}년 ${p.exam} ${p.no}번</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #E2E8F0">
+        <span style="background:${uc2.bg};color:${uc2.t};padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700">${p.unit}</span>
+      </td>
+      <td style="padding:8px 12px;border-bottom:1px solid #E2E8F0">
+        <span style="background:${dc.bg};color:${dc.t};border:1px solid ${dc.b};padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700">${DL[p.diff]}</span>
+      </td>
+      <td style="padding:8px 12px;font-weight:900;font-size:18px;color:#1E3A8A;border-bottom:1px solid #E2E8F0;text-align:center">${p.ans||'—'}</td>
+    </tr>`;
+  }).join('');
+
+  w.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8"><title>정답표</title>
+    <style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'Noto Sans KR',맑은 고딕,sans-serif;padding:24px;background:#fff;color:#1E293B}
+      .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+      h2{font-size:22px;font-weight:900}
+      .sub{font-size:13px;color:#64748B;margin-top:4px}
+      table{width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+      thead tr{background:#1E293B}
+      th{padding:10px 12px;color:#CBD5E1;font-size:12px;font-weight:600;text-align:left}
+      th:last-child{text-align:center}
+      .print-btn{background:#1E3A8A;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer}
+      @media print{.print-btn{display:none}body{padding:0}}
+    </style>
+  </head><body>
+    <div class="hdr">
+      <div>
+        <h2>📋 정 답 표</h2>
+        <div class="sub">총 ${printList.length}문항</div>
+      </div>
+      <button class="print-btn" onclick="window.print()">🖨️ 인쇄</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>문항</th><th>단원</th><th>난이도</th><th style="text-align:center">정답</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </body></html>`);
+  w.document.close();
+}
+
+function openPrint(){
+  printList=SEL.size>0?PROBLEMS.filter(p=>SEL.has(p.id)):filtered();
+  printAns=true;
+  document.getElementById('ptitle').textContent='고1 모의고사 — 문항 목록';
+  renderPrint();
+  document.getElementById('mview').classList.add('hidden');
+  document.getElementById('pview').classList.add('on');
+}
+function closePrint(){
+  document.getElementById('mview').classList.remove('hidden');
+  document.getElementById('pview').classList.remove('on');
+}
+
+// ── 정답 시스템 ──────────────────────────────────────────────────────────
+// localStorage 캐시 키
+function ansCacheKey(grade,year,exam){
+  return `ans_${GRADE_CODE[grade]||grade}_${year}_${EXAM_CODE[exam]||exam}`;
+}
+
+// 페이지 로드 시 캐시 복원
+function loadCachedAnswers(){
+  const seen = new Set();
+  PROBLEMS.forEach(p=>{
+    const k = `${p.grade}_${p.year}_${p.exam}`;
+    if(seen.has(k)) return; seen.add(k);
+    const cached = localStorage.getItem(ansCacheKey(p.grade,p.year,p.exam));
+    if(cached){ try{ applyAnswersToProblem(p.grade,p.year,p.exam,JSON.parse(cached)); }catch(e){} }
+  });
+}
+
+function applyAnswersToProblem(grade,year,exam,answers){
+  PROBLEMS.forEach(p=>{
+    if(p.grade===grade&&p.year===year&&p.exam===exam){
+      const a=answers[String(p.no)];
+      if(a!==undefined) p.ans=a;
+    }
+  });
+}
+
+// ── 정답 입력 모달 ──────────────────────────────────────────────────────
+function openScan(){
+  // select 옵션 채우기
+  const grades=["고1","고2","고3"].filter(g=>PROBLEMS.some(p=>p.grade===g));
+  const years=[...new Set(PROBLEMS.map(p=>String(p.year)))].sort();
+  const exams=["3월","6월","9월","10월","11월"].filter(e=>PROBLEMS.some(p=>p.exam===e));
+  const gEl=document.getElementById('sc-grade');
+  const yEl=document.getElementById('sc-year');
+  const eEl=document.getElementById('sc-exam');
+  gEl.innerHTML=grades.map(g=>`<option>${g}</option>`).join('');
+  yEl.innerHTML=years.map(y=>`<option>${y}</option>`).join('');
+  eEl.innerHTML=exams.map(e=>`<option>${e}</option>`).join('');
+  if(F.grade!=="전체") gEl.value=F.grade;
+  if(F.year !=="전체") yEl.value=F.year;
+  if(F.exam !=="전체") eEl.value=F.exam;
+  ['sc-grade','sc-year','sc-exam'].forEach(id=>
+    document.getElementById(id).addEventListener('change',buildAnsGrid)
+  );
+  buildAnsGrid();
+  document.getElementById('scanModal').classList.add('show');
+}
+
+function closeScan(){ document.getElementById('scanModal').classList.remove('show'); }
+
+// ── txt 파일 읽기 ───────────────────────────────────────────────────────
+function onAnsTxt(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    const parsed = parseTxtAnswers(text);
+    const cnt = Object.keys(parsed).length;
+    if(cnt === 0){
+      setTxtStatus('❌ 파일 형식이 올바르지 않습니다. 예) 1,③ 형식으로 작성하세요.', '#E11D48', '#FFF1F2');
+      return;
+    }
+    Object.assign(pendingAns, parsed);
+    buildAnsGrid();
+    setTxtStatus(`✅ ${cnt}개 정답 불러옴 — 확인 후 저장하세요`, '#15803D', '#F0FDF4');
+    document.getElementById('txt-label').textContent = '✅ ' + file.name;
+    document.getElementById('txt-format-hint').style.display = 'none';
+  };
+  reader.readAsText(file, 'UTF-8');
+  input.value = '';
+}
+
+function setTxtStatus(msg, color, bg){
+  const el = document.getElementById('txt-status');
+  el.style.display = 'block';
+  el.style.color = color;
+  el.style.background = bg;
+  el.textContent = msg;
+}
+
+function parseTxtAnswers(text){
+  const result = {};
+  const lines = text.split('\n');
+  lines.forEach(line => {
+    line = line.trim();
+    if(!line || line.startsWith('#')) return;
+    // 콤마(1,③) 또는 점(1.③) 둘 다 허용
+    const sep = line.includes(',') ? ',' : '.';
+    const idx = line.indexOf(sep);
+    if(idx === -1) return;
+    const no = parseInt(line.slice(0, idx).trim());
+    const ans = line.slice(idx + 1).trim();
+    if(no >= 1 && no <= 30 && ans) result[String(no)] = ans;
+  });
+  return result;
+}
+
+
+
+
+function buildAnsGrid(){
+  const grade=document.getElementById('sc-grade').value;
+  const year =parseInt(document.getElementById('sc-year').value);
+  const exam =document.getElementById('sc-exam').value;
+  const probs=PROBLEMS.filter(p=>p.grade===grade&&p.year===year&&p.exam===exam)
+                      .sort((a,b)=>a.no-b.no);
+
+  // 캐시 정보 표시
+  const key=ansCacheKey(grade,year,exam);
+  const cached=localStorage.getItem(key);
+  const ci=document.getElementById('sc-cache-info');
+  if(cached){
+    const d=JSON.parse(cached);
+    const filled=Object.values(d).filter(v=>v).length;
+    ci.textContent=`💾 저장된 정답 ${filled}개`;
+    ci.style.color='#15803D';
+  } else {
+    ci.textContent='저장된 정답 없음';
+    ci.style.color='#94A3B8';
+  }
+
+  // 현재 ans 값 수집 (메모리 + 캐시)
+  const curAns={};
+  probs.forEach(p=>{ if(p.ans) curAns[String(p.no)]=p.ans; });
+
+  const grid=document.getElementById('ans-grid');
+  const CHOICES=['①','②','③','④','⑤'];
+  grid.innerHTML=probs.map(p=>{
+    const no=String(p.no);
+    const cur=curAns[no]||'';
+    if(p.type==='객관식'){
+      const btns=CHOICES.map(c=>
+        `<button class="ans-btn${cur===c?' sel':''}" onclick="selectAns(this,'${no}','${c}')">${c}</button>`
+      ).join('');
+      return `<div class="ans-item"><div class="ans-num">${p.no}번</div><div class="ans-btns">${btns}</div></div>`;
+    } else {
+      return `<div class="ans-item"><div class="ans-num">${p.no}번 (단답)</div>
+        <input class="ans-short" id="si-${no}" value="${cur}" placeholder="숫자" oninput="shortAnsChanged('${no}',this.value)"></div>`;
+    }
+  }).join('');
+}
+
+// 임시 입력 저장소
+const pendingAns={};
+
+function selectAns(btn,no,val){
+  // 같은 문항의 다른 버튼 해제
+  btn.closest('.ans-btns').querySelectorAll('.ans-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  pendingAns[no]=val;
+}
+
+function shortAnsChanged(no,val){
+  pendingAns[no]=val;
+}
+
+function applyAnswers(){
+  const grade=document.getElementById('sc-grade').value;
+  const year =parseInt(document.getElementById('sc-year').value);
+  const exam =document.getElementById('sc-exam').value;
+  const probs=PROBLEMS.filter(p=>p.grade===grade&&p.year===year&&p.exam===exam);
+
+  // 기존 캐시 불러오기
+  const key=ansCacheKey(grade,year,exam);
+  const base=localStorage.getItem(key)?JSON.parse(localStorage.getItem(key)):{};
+
+  // pending 병합
+  const merged={...base,...pendingAns};
+
+  // 단답형 input 값도 수집
+  probs.filter(p=>p.type==='단답형').forEach(p=>{
+    const el=document.getElementById(`si-${p.no}`);
+    if(el&&el.value.trim()) merged[String(p.no)]=el.value.trim();
+  });
+
+  // 저장 + 적용
+  localStorage.setItem(key,JSON.stringify(merged));
+  applyAnswersToProblem(grade,year,exam,merged);
+  render();
+
+  const cnt=Object.values(merged).filter(v=>v).length;
+  closeScan();
+  alert(`✅ ${cnt}개 정답 저장 완료!`);
+}
+
+function clearAnsCache(){
+  const grade=document.getElementById('sc-grade').value;
+  const year =parseInt(document.getElementById('sc-year').value);
+  const exam =document.getElementById('sc-exam').value;
+  if(!confirm(`${grade} ${year}년 ${exam} 정답을 초기화할까요?`)) return;
+  localStorage.removeItem(ansCacheKey(grade,year,exam));
+  PROBLEMS.forEach(p=>{
+    if(p.grade===grade&&p.year===year&&p.exam===exam) p.ans='';
+  });
+  Object.keys(pendingAns).forEach(k=>delete pendingAns[k]);
+  render();
+  buildAnsGrid();
+}
+
+
+loadCachedAnswers();
+buildChips();
+render();
+</script>
+</body>
+</html>
